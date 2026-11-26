@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA PREDICTION TERMINAL</title>
+<meta name="description" content="Omega Prediction Terminal — football and basketball match predictions with confidence ratings and top picks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05080a;
+    --panel:#0b1210;
+    --panel-2:#0f1a16;
+    --line:#16302a;
+    --text:#d8f3e6;
+    --muted:#6b8f80;
+    --green:#22ff88;
+    --green-dim:#12a85a;
+    --green-glow:rgba(34,255,136,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text)}
+  body{
+    font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    min-height:100vh;
+    background-image:
+      radial-gradient(ellipse at top,rgba(34,255,136,.08),transparent 60%),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px);
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;
+    border-bottom:1px solid var(--line);padding-bottom:18px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:46px;height:46px;border:2px solid var(--green);border-radius:10px;display:grid;place-items:center;
+    color:var(--green);font-size:26px;font-weight:800;box-shadow:0 0 18px var(--green-glow)}
+  h1{font-size:clamp(18px,3.6vw,26px);font-weight:800;letter-spacing:.14em}
+  h1 span{color:var(--green)}
+  .sub{color:var(--muted);font-size:12px;letter-spacing:.12em;margin-top:4px}
+  .live{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;color:var(--green);
+    border:1px solid var(--green-dim);padding:6px 10px;border-radius:999px;background:rgba(34,255,136,.06)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 16px}
+  .tab{font:inherit;cursor:pointer;background:var(--panel);color:var(--muted);border:1px solid var(--line);
+    padding:14px 10px;border-radius:10px;font-weight:800;letter-spacing:.18em;font-size:14px;transition:.15s}
+  .tab:hover{color:var(--text);border-color:var(--green-dim)}
+  .tab[aria-selected="true"]{color:#03110a;background:var(--green);border-color:var(--green);box-shadow:0 0 22px var(--green-glow)}
+  .tab:focus-visible,.chip:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:18px}
+  .toolbar .label{color:var(--muted);font-size:11px;letter-spacing:.16em;margin-right:4px}
+  .chip{font:inherit;font-size:12px;cursor:pointer;background:transparent;color:var(--text);border:1px solid var(--line);
+    padding:7px 12px;border-radius:999px;transition:.15s}
+  .chip:hover{border-color:var(--green-dim)}
+  .chip[aria-pressed="true"]{border-color:var(--green);color:var(--green);background:rgba(34,255,136,.08)}
+  .count{margin-left:auto;color:var(--muted);font-size:11px;letter-spacing:.12em}
+
+  .grid{display:grid;gap:14px}
+  .card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:14px;
+    padding:18px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green);opacity:.7}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;letter-spacing:.1em;color:var(--muted);margin-bottom:10px}
+  .meta .league{color:var(--green);border:1px solid var(--green-dim);padding:2px 8px;border-radius:6px}
+  .meta .time{padding:2px 0}
+  .teams{font-size:clamp(16px,2.6vw,20px);font-weight:800}
+  .teams .vs{color:var(--muted);font-weight:500;font-size:.75em;margin:0 8px}
+  .pick{margin-top:12px;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pick .tag{font-size:10px;font-weight:800;letter-spacing:.18em;color:#03110a;background:var(--green);padding:4px 8px;border-radius:5px}
+  .pick .val{font-weight:700;color:var(--text)}
+  .bar{margin-top:12px;height:6px;background:#0a1a14;border-radius:99px;overflow:hidden;max-width:420px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green));box-shadow:0 0 10px var(--green)}
+
+  .conf{text-align:center;min-width:96px}
+  .ring{--p:0;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(var(--green) calc(var(--p)*1%),#11241d 0)}
+  .ring b{width:74px;height:74px;border-radius:50%;background:var(--panel);display:grid;place-items:center;
+    font-size:22px;font-weight:800;color:var(--green)}
+  .conf small{display:block;margin-top:6px;color:var(--muted);font-size:10px;letter-spacing:.18em}
+
+  .empty{color:var(--muted);text-align:center;padding:40px;border:1px dashed var(--line);border-radius:14px}
+  footer{margin-top:34px;text-align:center;color:var(--muted);font-size:11px;letter-spacing:.1em;line-height:1.8}
+
+  @media (max-width:560px){
+    .card{grid-template-columns:1fr}
+    .conf{display:flex;align-items:center;gap:12px;text-align:left}
+    .conf small{margin:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">Ω</div>
+      <div>
+        <h1>OMEGA <span>PREDICTION</span> TERMINAL</h1>
+        <div class="sub">MATCH PREDICTIONS // CONFIDENCE RATINGS</div>
+      </div>
+    </div>
+    <span class="live"><span class="dot"></span>LIVE FEED</span>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Sport">
+    <button class="tab" role="tab" id="tab-football" data-sport="football" aria-selected="true">⚽ FOOTBALL</button>
+    <button class="tab" role="tab" id="tab-basketball" data-sport="basketball" aria-selected="false">🏀 BASKETBALL</button>
+  </div>
+
+  <div class="toolbar" aria-label="League filter">
+    <span class="label">LEAGUE &gt;</span>
+    <div id="filters" style="display:contents"></div>
+    <span class="count" id="count"></span>
+  </div>
+
+  <main id="list" class="grid" role="tabpanel" aria-live="polite"></main>
+
+  <footer>
+    © OMEGA PREDICTION TERMINAL · omegapredictionterminal.online<br>
+    Predictions are for entertainment only. Please gamble responsibly · 18+
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  football: [
+    { home:"Arsenal",     away:"Chelsea",      league:"Premier League", time:"Sat 17:30", pick:"Home Win",              conf:72 },
+    { home:"Man City",    away:"Liverpool",    league:"Premier League", time:"Sun 16:30", pick:"Over 2.5 Goals",        conf:68 },
+    { home:"Real Madrid", away:"Sevilla",      league:"La Liga",        time:"Sat 21:00", pick:"Home Win",              conf:74 },
+    { home:"Inter",       away:"AC Milan",     league:"Serie A",        time:"Sun 20:45", pick:"BTTS Yes",              conf:61 },
+    { home:"Barcelona",   away:"Valencia",     league:"La Liga",        time:"Sun 21:00", pick:"Home Win + Over 1.5",   conf:70 },
+  ],
+  basketball: [
+    { home:"Lakers",      away:"Celtics",      league:"NBA",            time:"Fri 22:30", pick:"Over 225.5",            conf:66 },
+    { home:"Warriors",    away:"Nuggets",      league:"NBA",            time:"Sat 03:00", pick:"Warriors +4.5",         conf:64 },
+    { home:"Real Madrid", away:"Panathinaikos",league:"EuroLeague",     time:"Thu 20:45", pick:"Home Win",              conf:69 },
+    { home:"Knicks",      away:"Bucks",        league:"NBA",            time:"Sat 00:30", pick:"Knicks Win",            conf:63 },
+  ]
+};
+
+let sport = "football";
+let league = "ALL";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function renderFilters(){
+  const leagues = ["ALL", ...new Set(DATA[sport].map(m => m.league))];
+  $("#filters").innerHTML = leagues.map(l =>
+    `<button class="chip" data-league="${esc(l)}" aria-pressed="${l===league}">${esc(l === "ALL" ? "All Leagues" : l)}</button>`
+  ).join("");
+}
+
+function renderList(){
+  const matches = DATA[sport].filter(m => league === "ALL" || m.league === league);
+  $("#count").textContent = `${matches.length} MATCH${matches.length===1?"":"ES"}`;
+  if(!matches.length){ $("#list").innerHTML = `<div class="empty">No matches for this league.</div>`; return; }
+  $("#list").innerHTML = matches.map(m => `
+    <article class="card">
+      <div>
+        <div class="meta">
+          <span class="league">${esc(m.league)}</span>
+          <span class="time">🕒 ${esc(m.time)}</span>
+        </div>
+        <div class="teams">${esc(m.home)}<span class="vs">vs</span>${esc(m.away)}</div>
+        <div class="pick"><span class="tag">TOP PICK</span><span class="val">${esc(m.pick)}</span></div>
+        <div class="bar"><i style="width:${m.conf}%"></i></div>
+      </div>
+      <div class="conf">
+        <div class="ring" style="--p:${m.conf}"><b>${m.conf}%</b></div>
+        <small>CONFIDENCE</small>
+      </div>
+    </article>`).join("");
+}
+
+document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+  sport = btn.dataset.sport;
+  league = "ALL";
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t === btn));
+  renderFilters(); renderList();
+}));
+
+$("#filters").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if(!chip) return;
+  league = chip.dataset.league;
+  renderFilters(); renderList();
+});
+
+renderFilters(); renderList();
+</script>
+</body>
+</html>

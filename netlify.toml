@@ -1,0 +1,31 @@
+[build]
+  command = "vite build"
+  publish = "dist/client"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Serverless functions — the AI vision scanner lives at netlify/functions/scan.mts
+# and is served at /.netlify/functions/scan
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Friendly alias: /api/scan → /.netlify/functions/scan
+[[redirects]]
+  from = "/api/scan"
+  to = "/.netlify/functions/scan"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[dev]
+  framework = "#custom"
+  command = "npm run dev"
+  targetPort = 3000
+  port = 8888
